@@ -1,0 +1,45 @@
+version: '3.8'
+
+# Backend (be) + Frontend (fe): satu service "app" melayani API dan HTML/templates/static.
+# Folder fe/ (index.html, checkout.html, payment.html, history.html + static/) di-mount ke container.
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: xendit
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # API (Gin) + Frontend HTML: fe/templates/*.html & fe/static/* di-mount ke /app/fe
+  app:
+    build:
+      context: .
+      dockerfile: be/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      BASE_URL: ${BASE_URL:-http://10.71.215.248:8080}
+      DATABASE_URL: "host=postgres user=postgres password=postgres dbname=xendit port=5432 sslmode=disable"
+      XENDIT_SECRET_KEY: ${XENDIT_SECRET_KEY:-}
+      XENDIT_PUBLIC_KEY: ${XENDIT_PUBLIC_KEY:-}
+      XENDIT_FOR_USER_ID: ${XENDIT_FOR_USER_ID:-}
+      XENDIT_CALLBACK_TOKEN: ${XENDIT_CALLBACK_TOKEN:-}
+    volumes:
+      # Frontend (HTML/CSS/JS): fe/templates, fe/static → dilayani oleh Gin di /static dan LoadHTMLGlob
+      - ./fe:/app/fe:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

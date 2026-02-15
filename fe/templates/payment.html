@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Status Pembayaran - XenCommerce</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="header">
+    <h1><a href="/">XenCommerce</a></h1>
+    <nav class="header-nav">
+      <a href="/history" class="btn btn-secondary">Riwayat</a>
+      <a href="/checkout" class="btn btn-primary">Checkout</a>
+    </nav>
+  </header>
+  <main class="container">
+    <section class="payment-status" id="paymentStatus">
+      <h2>Status Pembayaran</h2>
+      <p>Reference: <strong>{{.ReferenceID}}</strong></p>
+      <div id="statusContent">Memuat...</div>
+      <a href="/" class="btn btn-secondary">Kembali ke beranda</a>
+    </section>
+  </main>
+  <script>
+    var refId = '{{.ReferenceID}}';
+    var pollInterval;
+
+    function render(data) {
+      var el = document.getElementById('statusContent');
+      var html = '<p><strong>Status:</strong> <span class="status status-' + (data.status || '') + '">' + (data.status || 'N/A') + '</span></p>';
+      html += '<p>Amount: ' + (data.currency || '') + ' ' + (data.amount || 0).toLocaleString() + '</p>';
+      html += '<p>Channel: ' + (data.channel_code || '') + '</p>';
+      if (data.checkout_url) {
+        html += '<p><a href="' + data.checkout_url + '" class="btn btn-primary" target="_blank">Buka halaman pembayaran</a></p>';
+      }
+      el.innerHTML = html;
+    }
+
+    function checkStatus() {
+      fetch('/api/status/' + encodeURIComponent(refId))
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.error) {
+            document.getElementById('statusContent').innerHTML = '<p>Payment tidak ditemukan.</p>';
+            if (pollInterval) clearInterval(pollInterval);
+            return;
+          }
+          render(data);
+          var status = (data.status || '').toUpperCase();
+          if (status === 'SUCCEEDED' || status === 'FAILED' || status === 'EXPIRED' || status === 'CANCELED') {
+            if (pollInterval) clearInterval(pollInterval);
+          }
+        })
+        .catch(function() {
+          document.getElementById('statusContent').innerHTML = '<p>Gagal memuat status.</p>';
+        });
+    }
+
+    checkStatus();
+    pollInterval = setInterval(checkStatus, 5000);
+  </script>
+</body>
+</html>

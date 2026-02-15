@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat Pembayaran - XenCommerce</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="header">
+    <h1><a href="/">XenCommerce</a></h1>
+    <p>Riwayat pembayaran</p>
+    <nav class="header-nav">
+      <a href="/" class="btn btn-secondary">Produk</a>
+      <a href="/checkout" class="btn btn-primary">Checkout</a>
+    </nav>
+  </header>
+  <main class="container">
+    <section class="history-section">
+      <h2>History Pembayaran</h2>
+      {{if .Payments}}
+      <div class="table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Reference ID</th>
+              <th>Deskripsi / Barang</th>
+              <th>Channel</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Tanggal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {{range .Payments}}
+            <tr>
+              <td><code class="ref-id">{{.ReferenceID}}</code></td>
+              <td class="desc">{{if .Description}}{{.Description}}{{else}}-{{end}}</td>
+              <td>{{.ChannelCode}}</td>
+              <td class="amount">{{.Currency}} {{formatPrice .Amount}}</td>
+              <td><span class="status status-{{.Status}}">{{if .Status}}{{.Status}}{{else}}-{{end}}</span></td>
+              <td class="muted">{{formatTime .CreatedAt}}</td>
+              <td><a href="/payment/{{.ReferenceID}}" class="btn btn-sm">Detail</a></td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+      {{else}}
+      <p class="muted">Belum ada riwayat pembayaran.</p>
+      <a href="/checkout" class="btn btn-primary">Buat payment</a>
+      {{end}}
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

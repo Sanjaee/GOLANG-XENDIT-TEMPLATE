@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XenCommerce - Produk</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="header">
+    <h1><a href="/">XenCommerce</a></h1>
+    <p>Demo Payment Gateway Xendit</p>
+    <nav class="header-nav">
+      <a href="/history" class="btn btn-secondary">Riwayat</a>
+      <a href="/checkout" class="btn btn-primary">Checkout</a>
+    </nav>
+  </header>
+  <main class="container">
+    <h2>Dummy Products</h2>
+    <div class="product-grid" id="productGrid">
+      {{range .Products}}
+      <article class="card product-card" data-id="{{.ID}}" data-price="{{.Price}}" data-name="{{.Name}}">
+        <img src="{{.ImageURL}}" alt="{{.Name}}" class="product-img">
+        <div class="card-body">
+          <h3>{{.Name}}</h3>
+          <p class="muted">{{.Description}}</p>
+          <p class="price">Rp {{formatPrice .Price}}</p>
+          <button type="button" class="btn btn-sm add-cart">Tambah ke keranjang</button>
+        </div>
+      </article>
+      {{end}}
+    </div>
+    <div class="cart-bar" id="cartBar" style="display:none">
+      <span id="cartSummary">0 item</span>
+      <a href="/checkout" class="btn btn-primary" id="goCheckout">Lanjut Checkout</a>
+    </div>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

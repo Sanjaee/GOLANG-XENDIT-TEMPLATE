@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout - XenCommerce</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="header">
+    <h1><a href="/">XenCommerce</a></h1>
+    <p>Hosted Checkout Xendit</p>
+    <nav class="header-nav">
+      <a href="/history" class="btn btn-secondary">Riwayat</a>
+      <a href="/checkout" class="btn btn-primary">Checkout</a>
+    </nav>
+  </header>
+  <main class="container">
+    <section class="checkout-form">
+      <h2>Checkout</h2>
+      <p class="muted">Redirect ke halaman pembayaran Xendit (Transfer Bank, E-Wallet, QRIS, dll.)</p>
+      <div class="form-group">
+        <label>Reference ID (unik)</label>
+        <input type="text" id="referenceId" placeholder="INV-001" required>
+      </div>
+      <div class="form-group">
+        <label>Jumlah (IDR)</label>
+        <input type="number" id="amount" value="120000" min="1000" step="1000" required>
+      </div>
+      <div class="form-group">
+        <label>Deskripsi</label>
+        <input type="text" id="description" placeholder="Pembayaran Produk" value="Pembayaran Produk">
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="btnCheckout">Bayar → Redirect ke Xendit</button>
+      <p id="err" class="muted" style="color:#b91c1c;margin-top:0.5rem;display:none"></p>
+    </section>
+  </main>
+  <script>
+    document.getElementById('referenceId').value = 'INV-' + Date.now();
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('amount')) document.getElementById('amount').value = params.get('amount');
+    document.getElementById('btnCheckout').addEventListener('click', function () {
+      var refId = document.getElementById('referenceId').value.trim();
+      var amount = parseFloat(document.getElementById('amount').value) || 120000;
+      var description = document.getElementById('description').value.trim() || 'Pembayaran Produk';
+      var errEl = document.getElementById('err');
+      errEl.style.display = 'none';
+      fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reference_id: refId, amount: amount, description: description })
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+        .then(function (res) {
+          if (res.ok && res.data.checkout_url) {
+            window.location.href = res.data.checkout_url;
+          } else {
+            errEl.textContent = (res.data.message || res.data.error || res.data.error_code || 'Gagal membuat checkout');
+            errEl.style.display = 'block';
+          }
+        })
+        .catch(function () {
+          errEl.textContent = 'Request gagal';
+          errEl.style.display = 'block';
+        });
+    });
+  </script>
+</body>
+</html>
